@@ -1,7 +1,6 @@
 #ifndef MATRIX_HPP
 
 #define MATRIX_HPP
-#include <memory>
 
 template <typename T>
 class Matrix
@@ -14,7 +13,7 @@ private:
 public:
     Matrix(unsigned int, unsigned int);
     Matrix(const Matrix &);
-    Matrix(const Matrix &&);
+    Matrix &operator=(const Matrix &);
     ~Matrix();
 };
 
