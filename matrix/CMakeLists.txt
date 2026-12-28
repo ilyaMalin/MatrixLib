@@ -22,8 +22,8 @@ if(BUILD_TESTS)
     include(FetchContent)
     FetchContent_Declare(
         googletest
-        GIT_REPOSITORY https://github.com
-        GIT_TAG v1.15.2
+        GIT_REPOSITORY https://github.com/google/googletest
+        GIT_TAG v1.18.0
     )
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(googletest)
@@ -35,6 +35,7 @@ if(BUILD_TESTS)
     target_link_libraries(run_tests PRIVATE ${PROJECT_NAME} GTest::gtest_main)
 
     if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(run_tests PRIVATE --coverage -O0 -g)
         target_link_options(run_tests PRIVATE --coverage)
     endif()
 
