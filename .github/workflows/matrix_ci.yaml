@@ -38,10 +38,10 @@ jobs:
         shell: pwsh
         run: ctest --test-dir build -C Debug --no-tests=error --output-on-failure
 
-      - name: Check code coverage (>= 90%)
+      - name: Check code coverage
         shell: pwsh
         run: |
-          $exe = (Resolve-Path "build\Debug\run_tests.exe").Path
+          $exe = (Resolve-Path "build\Debug\matrix_tests.exe").Path
           $occ = (Get-Command OpenCppCoverage.exe -ErrorAction SilentlyContinue).Source
           if (-not $occ) {
             $occ = "C:\Program Files\OpenCppCoverage\OpenCppCoverage.exe"
@@ -101,7 +101,7 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build --no-tests=error --output-on-failure
 
-      - name: Check code coverage (>= 90%)
+      - name: Check code coverage
         run: |
           gcovr -r . build \
             --filter 'matrix/include/.*' \
