@@ -13,12 +13,16 @@ permissions:
 
 jobs:
   test-windows:
-    name: Build & Test (Windows)
+    name: Build, Test & Coverage (Windows)
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install OpenCppCoverage
+        shell: pwsh
+        run: choco install opencppcoverage -y --no-progress
 
       - name: Configure
         shell: pwsh
@@ -28,11 +32,48 @@ jobs:
 
       - name: Build
         shell: pwsh
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Debug --parallel
 
       - name: Run tests
         shell: pwsh
-        run: ctest --test-dir build -C Release --no-tests=error --output-on-failure
+        run: ctest --test-dir build -C Debug --no-tests=error --output-on-failure
+
+      - name: Check code coverage (>= 90%)
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build\Debug\run_tests.exe").Path
+          $occ = (Get-Command OpenCppCoverage.exe -ErrorAction SilentlyContinue).Source
+          if (-not $occ) {
+            $occ = "C:\Program Files\OpenCppCoverage\OpenCppCoverage.exe"
+          }
+          $srcInclude = Join-Path $env:GITHUB_WORKSPACE "matrix\include"
+          $srcTemplate = Join-Path $env:GITHUB_WORKSPACE "matrix\template"
+
+          & $occ `
+            "--sources=$srcInclude" `
+            "--sources=$srcTemplate" `
+            "--export_type=cobertura:coverage.xml" `
+            -- "$exe"
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          [xml]$xml = Get-Content "coverage.xml"
+          if ($null -ne $xml.coverage.'lines-valid' -and [int]$xml.coverage.'lines-valid' -eq 0) {
+            throw "В отчёте покрытия 0 строк — проверь пути --sources."
+          }
+
+          $lineRate = [double]::Parse(
+            $xml.coverage.'line-rate',
+            [System.Globalization.CultureInfo]::InvariantCulture
+          )
+          $percent = [math]::Round($lineRate * 100, 2)
+          Write-Host "Windows line coverage: $percent%"
+
+          if ($percent -lt 90) {
+            throw "Line coverage $percent% is below the required 90% threshold."
+          }
 
   test-linux:
     name: Build, Test & Coverage (Linux)
@@ -48,23 +89,25 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcovr
 
       - name: Configure
-        shell: pwsh
         run: |
-            cmake -S matrix -B build -A x64 `
-              -DBUILD_TESTS=ON
+          cmake -S matrix -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTS=ON \
+            -DENABLE_COVERAGE=ON
 
       - name: Build
         run: cmake --build build --parallel "$(nproc)"
 
       - name: Run tests
-        shell: pwsh
-        run: ctest --test-dir build -C Release --no-tests=error --output-on-failure
+        run: ctest --test-dir build --no-tests=error --output-on-failure
 
       - name: Check code coverage (>= 90%)
         run: |
           gcovr -r . build \
-            --filter 'matrix/src/.*' \
             --filter 'matrix/include/.*' \
+            --filter 'matrix/template/.*' \
+            --filter 'matrix/src/.*' \
+            --exclude 'matrix/tests/.*' \
             --exclude-throw-branches \
             --fail-under-line 90 \
             --print-summary
