@@ -9,9 +9,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BUILD_TESTS "Build unit tests with GoogleTest" ON)
 option(ENABLE_COVERAGE "Enable code coverage reporting" OFF)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
-add_library(${PROJECT_NAME} STATIC ${SOURCES})
-target_include_directories(${PROJECT_NAME} PUBLIC include)
+add_library(matrix INTERFACE)
+target_include_directories(matrix INTERFACE include template)
 
 if(ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${PROJECT_NAME} PRIVATE --coverage -O0 -g)

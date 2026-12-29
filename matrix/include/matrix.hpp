@@ -3,6 +3,7 @@
 #define MATRIX_HPP
 #include <iostream>
 #include <exception>
+#include <type_traits>
 
 template <typename T>
 class Matrix
@@ -14,6 +15,19 @@ private:
 
     unsigned int get_address_element(unsigned int, unsigned int) const;
 
+    using RawT = typename std::remove_cv<T>::type;
+
+    static_assert(
+        std::is_arithmetic<RawT>::value &&
+            !std::is_same<RawT, bool>::value &&
+            !std::is_same<RawT, char>::value &&
+            !std::is_same<RawT, signed char>::value &&
+            !std::is_same<RawT, unsigned char>::value &&
+            !std::is_same<RawT, wchar_t>::value &&
+            !std::is_same<RawT, char16_t>::value &&
+            !std::is_same<RawT, char32_t>::value,
+        "Matrix supports only numeric types!");
+
 public:
     Matrix(unsigned int, unsigned int);
     Matrix(const Matrix &);
@@ -24,7 +38,18 @@ public:
     const T &operator()(unsigned int, unsigned int) const;
 
     template <typename U>
+    Matrix<std::common_type_t<T, U>> operator+(const Matrix<U> &) const;
+    template <typename U>
+    Matrix<T> &operator+=(const Matrix<U> &other_matrix);
+    template <typename U>
+    Matrix<std::common_type_t<T, U>> operator-(const Matrix<U> &) const;
+    template <typename U>
+    Matrix<T> &operator-=(const Matrix<U> &);
+
+    template <typename U>
     friend std::ostream &operator<<(std::ostream &, const Matrix<U> &);
 };
+
+#include "matrix.tpp"
 
 #endif
