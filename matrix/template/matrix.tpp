@@ -20,7 +20,7 @@ Matrix<T>::Matrix(const Matrix &other_matrix)
     if (this->matrix)
         delete[] this->matrix;
 
-    int num_elements = this->colom * this->row;
+    unsigned int num_elements = this->colom * this->row;
     this->matrix = new T[num_elements];
 
     for (int i = 0; i < num_elements; i++)
@@ -129,8 +129,32 @@ Matrix<T> &Matrix<T>::operator-=(const Matrix<U> &other_matrix)
 }
 
 template <typename T>
-std::ostream &
-operator<<(std::ostream &os, const Matrix<T> &matrix)
+template <typename U, typename>
+Matrix<std::common_type_t<T, U>> Matrix<T>::operator*(const U &scale) const
+{
+    unsigned int num_elements = this->colom * this->row;
+    Matrix result(this->row, this->colom);
+    for (int i = 0; i < num_elements; i++)
+        result.matrix[i] = this->matrix[i] * scale;
+
+    return result;
+}
+
+template <typename T>
+template <typename U, typename>
+Matrix<std::common_type_t<T, U>> &Matrix<T>::operator*=(const U &scale)
+{
+    return (*this) * scale;
+}
+
+template <typename T, typename U>
+Matrix<std::enable_if_t<std::is_arithmetic<U>::value, std::common_type_t<T, U>>> operator*(const U &scale, const Matrix<T> &matrix)
+{
+    return matrix * scale;
+}
+
+template <typename T>
+std::ostream &operator<<(std::ostream &os, const Matrix<T> &matrix)
 {
     for (int i = 0; i < matrix.row; i++)
     {

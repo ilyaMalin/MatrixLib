@@ -120,3 +120,69 @@ TEST(Matrix, Diff1)
             EXPECT_EQ(-1 * m3(i, j), m1(i, j));
     }
 }
+
+TEST(Matrix, MultR)
+{
+    const int r = 10, c = 15;
+    Matrix<int> m(r, c);
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+        {
+            m(i, j) = i * j;
+        }
+    }
+
+    Matrix<int> m1 = m * 2;
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+            EXPECT_EQ(m1(i, j), 2 * i * j);
+    }
+}
+
+TEST(Matrix, MultL)
+{
+    const int r = 10, c = 15;
+    Matrix<int> m(r, c);
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+        {
+            m(i, j) = i * j;
+        }
+    }
+
+    Matrix<int> m1 = 2 * m;
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+            EXPECT_EQ(m1(i, j), 2 * i * j);
+    }
+}
+
+TEST(Matrix, MultLR)
+{
+    const int r = 10, c = 15;
+    Matrix<int> m(r, c);
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+        {
+            m(i, j) = i * j;
+        }
+    }
+
+    Matrix<int> m1 = 2 * m * 2;
+
+    for (int i = 0; i < r; i++)
+    {
+        for (int j = 0; j < c; j++)
+            EXPECT_EQ(m1(i, j), 4 * i * j);
+    }
+}
