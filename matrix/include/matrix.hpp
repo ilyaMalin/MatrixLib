@@ -51,6 +51,8 @@ public:
     Matrix<std::common_type_t<T, U>> &operator*=(const U &);
     template <typename R, typename U>
     friend Matrix<std::enable_if_t<std::is_arithmetic<U>::value, std::common_type_t<R, U>>> operator*(const U &, const Matrix<R> &);
+    template <typename U>
+    Matrix<std::common_type_t<T, U>> operator*(const Matrix<U> &) const;
 
     template <typename U>
     friend std::ostream &operator<<(std::ostream &, const Matrix<U> &);

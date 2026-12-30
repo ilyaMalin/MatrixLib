@@ -17,13 +17,10 @@ Matrix<T>::Matrix(const Matrix &other_matrix)
     this->colom = other_matrix.colom;
     this->row = other_matrix.row;
 
-    if (this->matrix)
-        delete[] this->matrix;
-
     unsigned int num_elements = this->colom * this->row;
     this->matrix = new T[num_elements];
 
-    for (int i = 0; i < num_elements; i++)
+    for (unsigned int i = 0; i < num_elements; i++)
         this->matrix[i] = other_matrix.matrix[i];
 }
 
@@ -41,7 +38,7 @@ Matrix<T> &Matrix<T>::operator=(const Matrix &other_matrix)
         this->matrix = new T[num_elements];
     }
 
-    for (int i = 0; i < num_elements; i++)
+    for (unsigned int i = 0; i < num_elements; i++)
         this->matrix[i] = other_matrix.matrix[i];
 
     this->colom = other_matrix.colom;
@@ -134,7 +131,7 @@ Matrix<std::common_type_t<T, U>> Matrix<T>::operator*(const U &scale) const
 {
     unsigned int num_elements = this->colom * this->row;
     Matrix result(this->row, this->colom);
-    for (int i = 0; i < num_elements; i++)
+    for (unsigned int i = 0; i < num_elements; i++)
         result.matrix[i] = this->matrix[i] * scale;
 
     return result;
@@ -154,11 +151,38 @@ Matrix<std::enable_if_t<std::is_arithmetic<U>::value, std::common_type_t<T, U>>>
 }
 
 template <typename T>
+template <typename U>
+Matrix<std::common_type_t<T, U>> Matrix<T>::operator*(const Matrix<U> &other_matrix) const
+{
+    if (this->colom != other_matrix.row)
+        throw std::out_of_range("Index out of range");
+
+    Matrix<std::common_type_t<T, U>> result(this->row, other_matrix.colom);
+
+    unsigned int num_elements = result.colom * result.row;
+    for (unsigned int k = 0; k < num_elements; k++)
+    {
+        unsigned int i = k / result.colom;
+        unsigned int j = k % result.colom;
+
+        std::common_type_t<T, U> sum_ij = 0;
+        for (unsigned int m = 0; m < this->colom; m++)
+        {
+            sum_ij += (*this)(i, m) * other_matrix(m, j);
+        }
+
+        result.matrix[k] = sum_ij;
+    }
+
+    return result;
+}
+
+template <typename T>
 std::ostream &operator<<(std::ostream &os, const Matrix<T> &matrix)
 {
-    for (int i = 0; i < matrix.row; i++)
+    for (unsigned int i = 0; i < matrix.row; i++)
     {
-        for (int j = 0; j < matrix.colom; j++)
+        for (unsigned int j = 0; j < matrix.colom; j++)
             os << matrix(i, j) << " ";
 
         os << "\n";

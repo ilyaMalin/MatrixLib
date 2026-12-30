@@ -186,3 +186,24 @@ TEST(Matrix, MultLR)
             EXPECT_EQ(m1(i, j), 4 * i * j);
     }
 }
+
+TEST(Matrix, MultMatrix)
+{
+    Matrix<int> m1(2, 2);
+    Matrix<int> m2(2, 2);
+
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 2; j++)
+        {
+            m1(i, j) = 1;
+            m2(i, j) = 1;
+        }
+
+    Matrix<int> m3 = m1 * m2;
+
+    for (int i = 0; i < 2; i++)
+    {
+        for (int j = 0; j < 2; j++)
+            EXPECT_EQ(m3(i, j), 2);
+    }
+}
